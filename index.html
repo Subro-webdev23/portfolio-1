@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Responsive Portfolio</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <link
+        href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700;800&family=Roboto+Mono:wght@400;500;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+
+    <style>
+        :root {
+            --primary-bg: #0b0a1f;
+            /* Dark Indigo */
+            --secondary-bg: #161327;
+            /* Deep Violet */
+            --card-bg: #211b3d;
+            /* Soft Purple card background */
+            --accent-color: #c084fc;
+            /* Soft Lavender accent */
+            --text-color: #ffffff;
+            --muted-text-color: #a3a3a3;
+            --border-color: #2e2b44;
+            --blue-link-color: #8b5cf6;
+            --blue-link-hover-color: #7c3aed;
+
+        }
+
+        /* Base font size for REM calculations */
+        html {
+            scroll-behavior: smooth;
+            font-size: 16px;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            line-height: 1.7;
+            background-color: var(--primary-bg);
+            color: var(--text-color);
+            /* Use mobile-first base font size */
+            font-size: var(--font-size-base);
+        }
+
+        /* Apply desktop font sizes for medium screens and up */
+        @media (min-width: 768px) {
+
+            /* Tailwind's 'md' breakpoint */
+            body {
+                font-size: var(--font-size-desktop-base);
+            }
+
+            .text-base {
+                font-size: var(--font-size-desktop-md);
+            }
+
+            .text-xl {
+                font-size: var(--font-size-desktop-lg);
+            }
+
+            .text-3xl {
+                font-size: var(--font-size-desktop-xl);
+            }
+
+            .text-lg {
+                font-size: var(--font-size-desktop-base);
+            }
+        }
+
+        /* Hero Section Animations */
+        .animate-fade {
+            opacity: 0;
+            animation: fadeIn 1.5s ease-out forwards;
+        }
+
+        @keyframes fadeIn {
+            to {
+                opacity: 1;
+            }
+        }
+
+        .animate-slide {
+            opacity: 0;
+            transform: translateY(2.5rem);
+            animation: slideIn 1.8s ease-out 0.8s forwards;
+        }
+
+        @keyframes slideIn {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .animate-bounce {
+            opacity: 0;
+            animation: bounceIn 1.2s cubic-bezier(0.68, -0.55, 0.27, 1.55) 1.5s forwards;
+        }
+
+        @keyframes bounceIn {
+            0% {
+                opacity: 0;
+                transform: scale(0.7);
+            }
+
+            60% {
+                opacity: 1;
+                transform: scale(1.1);
+            }
+
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        /* Typewriter effect */
+        .typewriter {
+            display: inline-block;
+            border-right: 0.1875rem solid var(--text-color);
+            white-space: nowrap;
+            overflow: hidden;
+            width: 0;
+            animation: typing 3s steps(20, end) forwards, blink 0.75s step-end infinite;
+        }
+
+        @keyframes typing {
+            from {
+                width: 0;
+            }
+
+            to {
+                width: 17ch;
+            }
+        }
+
+        @keyframes blink {
+            50% {
+                border-color: transparent;
+            }
+        }
+
+        /* Sidebar active/hover underline effect */
+        .sidebar-link::after {
+            content: '';
+            position: absolute;
+            width: 0%;
+            height: 0.125rem;
+            bottom: 0.3125rem;
+            left: 0;
+            background-color: var(--accent-color);
+            transition: width 0.3s ease-in-out;
+        }
+
+        .sidebar-link.active::after,
+        .sidebar-link:hover::after {
+            width: 100%;
+        }
+
+        /* Section Title Underline - Enhanced for unique look */
+        .section-title-underline::after {
+            content: '';
+            position: absolute;
+            left: 50%;
+            bottom: -0.3125rem;
+            transform: translateX(-50%);
+            width: 6.25rem;
+            height: 0.3125rem;
+            background: linear-gradient(90deg, transparent 0%, var(--accent-color) 50%, transparent 100%);
+            border-radius: 0.1875rem;
+            box-shadow: 0 0 0.9375rem var(--accent-color-rgb, rgba(245, 158, 11, 0.6));
+            animation: pulsateUnderline 2s infinite alternate;
+        }
+
+        @keyframes pulsateUnderline {
+            from {
+                transform: translateX(-50%) scaleX(0.9);
+                opacity: 0.8;
+            }
+
+            to {
+                transform: translateX(-50%) scaleX(1);
+                opacity: 1;
+            }
+        }
+
+        /* Prevent scrolling when overlay is open */
+        .overflow-hidden {
+            overflow: hidden;
+        }
+
+        /* Hero Section Background with subtle overlay */
+        .hero-bg {
+            background-image: url("https://via.placeholder.com/1920x1080/0c0d16/ffffff?text=Your+Distinct+Hero+Image");
+            background-size: cover;
+            background-position: center;
+            position: relative;
+        }
+
+        .hero-bg::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(12, 13, 22, 0.4);
+            z-index: 1;
+        }
+
+        .hero-bg>div {
+            position: relative;
+            z-index: 2;
+        }
+
+        /* Section Fade-in for sections on scroll */
+        .section-scroll-fade {
+            opacity: 0;
+            transform: translateY(1.875rem);
+            transition: opacity 1s ease-out, transform 0.8s ease-out;
+        }
+
+        .section-scroll-fade.is-visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Overlay Navigation Menu (Mobile) */
+        #myNav {
+            height: 100%;
+            width: 0;
+            position: fixed;
+            z-index: 2000;
+            top: 0;
+            left: 0;
+            background-color: rgba(0, 0, 0, 0.9);
+            overflow-x: hidden;
+            transition: 0.5s;
+            display: flex;
+            padding-top: 10px;
+            padding-left: 10px;
+        }
+
+        #myNav .closebtn {
+            position: absolute;
+            top: 10px;
+            right: 25px;
+            /* Use variable for close button font size */
+            font-size: var(--font-size-3xl);
+            color: var(--text-color);
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        #myNav .closebtn:hover {
+            color: var(--accent-color);
+        }
+
+        #myNav .overlay-content {
+            position: relative;
+            top: 0;
+            width: 100%;
+            text-align: start;
+            margin-top: 1.875rem;
+        }
+
+        #myNav a {
+            padding: 0.5rem;
+            text-decoration: none;
+            /* Use variable for overlay link font size */
+            font-size: var(--font-size-2xl);
+            color: var(--muted-text-color);
+            display: block;
+            transition: 0.3s;
+        }
+
+        #myNav a:hover,
+        #myNav a:focus {
+            color: var(--accent-color);
+        }
+
+        /* Adjust font sizes for different sections using variables (Mobile-first defaults) */
+        h1 {
+            font-size: 2rem;
+        }
+
+        h2 {
+            font-size: 1.875rem;
+        }
+
+        h5 {
+            font-size: 1.125rem;
+        }
+
+        p {
+            font-size: 1rem;
+        }
+
+        small {
+            font-size: 0.875rem;
+        }
+
+        /* Media Queries for larger screens (md breakpoint and up) */
+        @media (min-width: 768px) {
+            h1 {
+                font-size: 3.75rem;
+            }
+
+            h2 {
+                font-size: 3rem;
+            }
+
+            h5 {
+                font-size: 1.25rem;
+            }
+        }
+    </style>
+</head>
+
+<body class="m-0 overflow-x-hidden pt-[3.75rem]">
+    <div
+        class="fixed top-0 left-0 flex-col text-center z-10 hidden w-64 min-h-screen px-4 py-10 bg-gradient-to-br from-[var(--primary-bg)] to-gray-950 md:flex shadow-xl">
+        <img src="https://randomuser.me/api/portraits/women/44.jpg"
+            class="rounded-full w-36 h-36 object-cover mb-4 border-4 [border-color:var(--accent-color)] shadow-xl transition-all duration-300 hover:scale-105 hover:shadow-[0_0_25px_var(--accent-color)]"
+            alt="Simone Olivia">
+        <h5 class="[color:var(--text-color)] mt-2 text-lg font-semibold">Simone Olivia</h5>
+        <nav class="mt-6 w-full text-left px-4">
+            <a href="#home"
+                class="sidebar-link active block [color:var(--text-color)] text-base py-2 relative hover:[color:var(--accent-color)] hover:translate-x-1 transition-all duration-300">Home</a>
+            <a href="#about"
+                class="sidebar-link block [color:var(--text-color)] text-base py-2 relative hover:[color:var(--accent-color)] hover:translate-x-1 transition-all duration-300">About
+                Me</a>
+            <a href="#experience"
+                class="sidebar-link block [color:var(--text-color)] text-base py-2 relative hover:[color:var(--accent-color)] hover:translate-x-1 transition-all duration-300">Experience</a>
+            <a href="#education"
+                class="sidebar-link block [color:var(--text-color)] text-base py-2 relative hover:[color:var(--accent-color)] hover:translate-x-1 transition-all duration-300">Education</a>
+            <a href="#skills"
+                class="sidebar-link block [color:var(--text-color)] text-base py-2 relative hover:[color:var(--accent-color)] hover:translate-x-1 transition-all duration-300">Skills</a>
+            <a href="#projects"
+                class="sidebar-link block [color:var(--text-color)] text-base py-2 relative hover:[color:var(--accent-color)] hover:translate-x-1 transition-all duration-300">Projects</a>
+            <a href="#contact"
+                class="sidebar-link block [color:var(--text-color)] text-base py-2 relative hover:[color:var(--accent-color)] hover:translate-x-1 transition-all duration-300">Contact</a>
+        </nav>
+        <div class="absolute bottom-3 flex gap-4">
+            <a href="https://facebook.com" target="_blank"
+                class="[color:var(--text-color)] text-xl hover:[color:var(--blue-link-color)] hover:-translate-y-1 transition-all duration-300"><i
+                    class="bi bi-facebook"></i></a>
+            <a href="https://yourwebsite.com" target="_blank"
+                class="[color:var(--text-color)] text-xl hover:[color:var(--blue-link-color)] hover:-translate-y-1 transition-all duration-300"><i
+                    class="bi bi-globe2"></i></a>
+            <a href="https://github.com/yourusername" target="_blank"
+                class="[color:var(--text-color)] text-xl hover:[color:var(--blue-link-color)] hover:-translate-y-1 transition-all duration-300"><i
+                    class="bi bi-github"></i></a>
+        </div>
+    </div>
+
+    <nav class="fixed top-0 left-0 w-full z-50 bg-gray-950 md:hidden px-5 py-3 shadow-lg">
+        <div class="flex justify-between items-center">
+            <span class="[color:var(--text-color)] font-bold text-lg">Simone Olivia</span>
+            <div class="flex items-center">
+                <div class="space-x-3 hidden md:block mr-4">
+                    <a href="https://facebook.com" target="_blank"
+                        class="[color:var(--text-color)] text-lg hover:[color:var(--blue-link-color)] transition-colors duration-200"><i
+                            class="bi bi-facebook"></i></a>
+                    <a href="https://yourwebsite.com" target="_blank"
+                        class="[color:var(--text-color)] text-lg hover:[color:var(--blue-link-color)] transition-colors duration-200"><i
+                            class="bi bi-globe2"></i></a>
+                    <a href="https://github.com/yourusername" target="_blank"
+                        class="[color:var(--text-color)] text-lg hover:[color:var(--blue-link-color)] transition-colors duration-200"><i
+                            class="bi bi-github"></i></a>
+                </div>
+                <button class="[color:var(--text-color)] text-3xl hover:scale-110 transition-transform duration-200"
+                    type="button" onclick="openNav()">
+                    <span class="bi bi-list"></span>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <div id="myNav" class="overlay">
+        <a href="javascript:void(0)" class="closebtn" onclick="closeNav()">&times;</a>
+        <div class="text-start">
+            <div class="text-start">
+                <div class="flex gap-2">
+                    <a href="https://facebook.com" onclick="closeNav()" target="_blank"
+                        class="[color:var(--text-color)] text-lg hover:[color:var(--blue-link-color)] transition-colors duration-200"><i
+                            class="bi bi-facebook"></i></a>
+                    <a href="https://yourwebsite.com" onclick="closeNav()" target="_blank"
+                        class="[color:var(--text-color)] text-lg hover:[color:var(--blue-link-color)] transition-colors duration-200"><i
+                            class="bi bi-globe2"></i></a>
+                    <a href="https://github.com/yourusername" onclick="closeNav()" target="_blank"
+                        class="[color:var(--text-color)] text-lg hover:[color:var(--blue-link-color)] transition-colors duration-200"><i
+                            class="bi bi-github"></i></a>
+                </div>
+                <a href="#home" onclick="closeNav()">Home</a>
+                <a href="#about" onclick="closeNav()">About Me</a>
+                <a href="#experience" onclick="closeNav()">Experience</a>
+                <a href="#education" onclick="closeNav()">Education</a>
+                <a href="#skills" onclick="closeNav()">Skills</a>
+                <a href="#projects" onclick="closeNav()">Projects</a>
+                <a href="#contact" onclick="closeNav()">Contact</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="ml-0 md:ml-64">
+        <section id="home"
+            class="hero-bg bg-cover bg-center min-h-screen flex items-center justify-center relative px-5 [color:var(--text-color)] shadow-xl">
+            <div class="max-w-3xl text-center">
+                <h5 class="animate-fade text-xl font-normal [color:var(--accent-color)]">Welcome</h5>
+                <h1 class="text-4xl md:text-6xl font-bold mb-4 drop-shadow-xl"><strong><span class="typewriter"
+                            id="type"></span></strong></h1>
+                <p class="animate-slide text-xl font-light drop-shadow-lg">based in Los Angeles, California.</p>
+                <a href="#contact"
+                    class="animate-bounce inline-block mt-8 py-3 px-8 rounded-full border-2 [border-color:var(--blue-link-color)] [color:var(--blue-link-color)] font-semibold text-lg transition-all duration-300 hover:[background-color:var(--blue-link-color)] hover:[color:var(--text-color)] hover:scale-105 transform hover:shadow-lg">Hire
+                    Me</a>
+            </div>
+        </section>
+
+        <section id="about"
+            class="[background-color:var(--primary-bg)] [color:var(--text-color)] py-20 px-5 section-scroll-fade">
+            <div class="container mx-auto">
+                <h2
+                    class="text-center section-title-underline text-4xl font-extrabold [color:var(--accent-color)] mb-20 relative pb-3">
+                    About Me</h2>
+                <div class="max-w-5xl mx-auto">
+                    <p class="text-center text-base [color:var(--muted-text-color)] mb-10 leading-relaxed">
+                        Focused and enthusiastic developer with a keen interest in software development and artificial
+                        intelligence.
+                        By comprehensive exposure to the underlying concepts and applying them vividly to various
+                        projects,
+                        my love for these domains came into being. I am a passionate individual who thrives to build and
+                        apply
+                        algorithms to solve real-world industry problems.
+                    </p>
+
+                    <div class="flex flex-wrap justify-center mt-12">
+                        <div class="w-full md:w-1/2 px-4 mb-6 md:mb-0">
+                            <p class="[color:var(--text-color)] text-base mb-4"><i
+                                    class="bi bi-cake2-fill [color:var(--accent-color)] text-xl mr-4"></i> <span
+                                    class="font-medium [color:var(--accent-color)]">Birthday:</span> 12 October 1996</p>
+                            <p class="[color:var(--text-color)] text-base"><i
+                                    class="bi bi-telephone-fill [color:var(--accent-color)] text-xl mr-4"></i> <span
+                                    class="font-medium [color:var(--accent-color)]">Phone:</span> +1 480-401-8112</p>
+                        </div>
+                        <div class="w-full md:w-1/2 px-4">
+                            <p class="[color:var(--text-color)] text-base mb-4"><i
+                                    class="bi bi-geo-alt-fill [color:var(--accent-color)] text-xl mr-4"></i> <span
+                                    class="font-medium [color:var(--accent-color)]">City:</span> Tempe, AZ</p>
+                            <p class="[color:var(--text-color)] text-base"><i
+                                    class="bi bi-envelope-fill [color:var(--accent-color)] text-xl mr-4"></i> <span
+                                    class="font-medium [color:var(--accent-color)]">Email:</span> rajaprerak@gmail.com
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="experience"
+            class="[background-color:var(--secondary-bg)] [color:var(--text-color)] py-20 px-5 section-scroll-fade">
+            <div class="container mx-auto">
+                <h2
+                    class="text-center section-title-underline text-4xl font-extrabold [color:var(--accent-color)] mb-20 relative pb-3">
+                    Experience</h2>
+                <div class="max-w-4xl mx-auto">
+                    <div
+                        class="[background-color:var(--card-bg)] border-l-4 [border-color:var(--accent-color)] p-8 mb-8 rounded-xl shadow-lg transition-all duration-300 hover:-translate-y-2 hover:shadow-2xl">
+                        <h5 class="text-xl font-medium mb-3">Software Engineer <span
+                                class="[color:var(--accent-color)]">@ Tech Solutions Ltd.</span></h5>
+                        <small class="[color:var(--muted-text-color)] block mb-4 text-sm">Jan 2022 – Present | Dhaka,
+                            Bangladesh</small>
+                        <p class="text-base [color:var(--muted-text-color)] leading-relaxed">
+                            Worked on developing and maintaining web applications using Laravel and React. Implemented
+                            REST APIs, optimized database queries, and contributed to the CI/CD process.
+                        </p>
+                    </div>
+
+                    <div
+                        class="[background-color:var(--card-bg)] border-l-4 [border-color:var(--accent-color)] p-8 mb-8 rounded-xl shadow-lg transition-all duration-300 hover:-translate-y-2 hover:shadow-2xl">
+                        <h5 class="text-xl font-medium mb-3">Intern Developer <span
+                                class="[color:var(--accent-color)]">@ XYZ IT Firm</span></h5>
+                        <small class="[color:var(--muted-text-color)] block mb-4 text-sm">June 2021 – Dec 2021 |
+                            Remote</small>
+                        <p class="text-base [color:var(--muted-text-color)] leading-relaxed">
+                            Assisted senior developers in creating frontend components using HTML, CSS, and JavaScript.
+                            Learned version control with Git and worked on real-time debugging.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="education"
+            class="[background-color:var(--primary-bg)] [color:var(--text-color)] py-20 px-5 section-scroll-fade">
+            <div class="container mx-auto">
+                <h2
+                    class="text-center section-title-underline text-4xl font-extrabold [color:var(--accent-color)] mb-20 relative pb-3">
+                    Education</h2>
+                <div class="max-w-4xl mx-auto">
+                    <div
+                        class="[background-color:var(--card-bg)] border-l-4 [border-color:var(--accent-color)] p-8 mb-8 rounded-xl shadow-lg transition-all duration-300 hover:-translate-y-2 hover:shadow-2xl">
+                        <h5 class="text-base font-medium mb-3">Bachelor of Science in Computer Science</h5>
+                        <small class="[color:var(--muted-text-color)] block mb-4 text-sm">2016 – 2020 | University of
+                            Dhaka</small>
+                        <p class="text-base [color:var(--muted-text-color)] leading-relaxed">
+                            Focused on Software Engineering, Artificial Intelligence, and Web Development. Participated
+                            in multiple software projects and hackathons.
+                        </p>
+                    </div>
+
+                    <div
+                        class="[background-color:var(--card-bg)] border-l-4 [border-color:var(--accent-color)] p-8 mb-8 rounded-xl shadow-lg transition-all duration-300 hover:-translate-y-2 hover:shadow-2xl">
+                        <h5 class="text-base font-medium mb-3">Higher Secondary Certificate (HSC) – Science</h5>
+                        <small class="[color:var(--muted-text-color)] block mb-4 text-sm">2014 – 2016 | Dhaka
+                            College</small>
+                        <p class="text-base [color:var(--muted-text-color)] leading-relaxed">
+                            Studied Physics, Chemistry, Mathematics and ICT. Achieved GPA 5.00.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="skills"
+            class="[background-color:var(--secondary-bg)] [color:var(--text-color)] py-20 px-5 section-scroll-fade">
+            <div class="container mx-auto">
+                <h2
+                    class="text-center section-title-underline text-4xl font-extrabold [color:var(--accent-color)] mb-20 relative pb-3">
+                    Skills</h2>
+                <div class="max-w-3xl mx-auto">
+                    <div class="mb-8">
+                        <div class="flex justify-between mb-3">
+                            <span class="font-medium text-base">Java</span><span
+                                class="[color:var(--muted-text-color)] text-base">80%</span>
+                        </div>
+                        <div class="h-5 bg-gray-700 rounded-full overflow-hidden shadow-inner">
+                            <div class="h-full [background-color:var(--accent-color)] rounded-full transition-all duration-1000 ease-in-out"
+                                style="width: 0%" data-value="80"></div>
+                        </div>
+                    </div>
+
+                    <div class="mb-8">
+                        <div class="flex justify-between mb-3">
+                            <span class="font-medium text-base">Python</span><span
+                                class="[color:var(--muted-text-color)] text-base">85%</span>
+                        </div>
+                        <div class="h-5 bg-gray-700 rounded-full overflow-hidden shadow-inner">
+                            <div class="h-full [background-color:var(--accent-color)] rounded-full transition-all duration-1000 ease-in-out"
+                                style="width: 0%" data-value="85"></div>
+                        </div>
+                    </div>
+
+                    <div class="mb-8">
+                        <div class="flex justify-between mb-3">
+                            <span class="font-medium text-base">Php</span><span
+                                class="[color:var(--muted-text-color)] text-base">80%</span>
+                        </div>
+                        <div class="h-5 bg-gray-700 rounded-full overflow-hidden shadow-inner">
+                            <div class="h-full [background-color:var(--accent-color)] rounded-full transition-all duration-1000 ease-in-out"
+                                style="width: 0%" data-value="80"></div>
+                        </div>
+                    </div>
+
+                    <div class="mb-8">
+                        <div class="flex justify-between mb-3">
+                            <span class="font-medium text-base">Laravel Framework</span><span
+                                class="[color:var(--muted-text-color)] text-base">90%</span>
+                        </div>
+                        <div class="h-5 bg-gray-700 rounded-full overflow-hidden shadow-inner">
+                            <div class="h-full [background-color:var(--accent-color)] rounded-full transition-all duration-1000 ease-in-out"
+                                style="width: 0%" data-value="90"></div>
+                        </div>
+                    </div>
+
+                    <div class="mb-8">
+                        <div class="flex justify-between mb-3">
+                            <span class="font-medium text-base">Sql</span><span
+                                class="[color:var(--muted-text-color)] text-base">85%</span>
+                        </div>
+                        <div class="h-5 bg-gray-700 rounded-full overflow-hidden shadow-inner">
+                            <div class="h-full [background-color:var(--accent-color)] rounded-full transition-all duration-1000 ease-in-out"
+                                style="width: 0%" data-value="85"></div>
+                        </div>
+                    </div>
+
+                    <div class="mb-8">
+                        <div class="flex justify-between mb-3">
+                            <span class="font-medium text-base">PostgreSQL</span><span
+                                class="[color:var(--muted-text-color)] text-base">80%</span>
+                        </div>
+                        <div class="h-5 bg-gray-700 rounded-full overflow-hidden shadow-inner">
+                            <div class="h-full [background-color:var(--accent-color)] rounded-full transition-all duration-1000 ease-in-out"
+                                style="width: 0%" data-value="80"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="projects"
+            class="[background-color:var(--primary-bg)] [color:var(--text-color)] py-20 px-5 section-scroll-fade">
+            <div class="container mx-auto">
+                <h2
+                    class="text-center section-title-underline text-4xl font-extrabold [color:var(--accent-color)] mb-20 relative pb-3">
+                    Projects</h2>
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-10">
+                    <div>
+                        <div
+                            class="[background-color:var(--card-bg)] border [border-color:var(--border-color)] rounded-xl p-8 shadow-lg transition-all duration-300 hover:-translate-y-2 hover:shadow-2xl">
+                            <div class="text-2xl font-medium [color:var(--accent-color)] mb-5">Task Manager App</div>
+                            <p class="text-base [color:var(--muted-text-color)] mb-6 leading-relaxed">A web application
+                                to
+                                manage daily tasks with user authentication, reminders, and progress tracking.</p>
+                            <div class="mb-6 flex flex-wrap gap-3">
+                                <span
+                                    class="[background-color:var(--accent-color)] [color:var(--primary-bg)] text-base font-mono font-medium py-2 px-4 rounded-md shadow-sm">React</span>
+                                <span
+                                    class="[background-color:var(--accent-color)] [color:var(--primary-bg)] text-base font-mono font-medium py-2 px-4 rounded-md shadow-sm">Node.js</span>
+                                <span
+                                    class="[background-color:var(--accent-color)] [color:var(--primary-bg)] text-base font-mono font-medium py-2 px-4 rounded-md shadow-sm">MongoDB</span>
+                            </div>
+                            <div class="flex gap-4">
+                                <a href="https://example.com" target="_blank"
+                                    class="inline-flex items-center text-base py-1 px-5 rounded-lg border-2 [border-color:var(--accent-color)] [color:var(--accent-color)] font-medium transition-colors duration-300 hover:[background-color:var(--accent-color)] hover:[color:var(--primary-bg)] hover:scale-105 transform hover:shadow-md"><i
+                                        class="bi bi-box-arrow-up-right mr-3"></i> Live</a>
+                                <a href="https://github.com/yourname/task-manager" target="_blank"
+                                    class="inline-flex items-center text-base py-1 px-5 rounded-lg border-2 [border-color:var(--accent-color)] [color:var(--accent-color)] font-medium transition-colors duration-300 hover:[background-color:var(--accent-color)] hover:[color:var(--primary-bg)] hover:scale-105 transform hover:shadow-md"><i
+                                        class="bi bi-github mr-3"></i> Code</a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div
+                            class="[background-color:var(--card-bg)] border [border-color:var(--border-color)] rounded-xl p-8 shadow-lg transition-all duration-300 hover:-translate-y-2 hover:shadow-2xl">
+                            <div class="text-2xl font-medium [color:var(--accent-color)] mb-5">E-commerce Website
+                            </div>
+                            <p class="text-base [color:var(--muted-text-color)] mb-6 leading-relaxed">A fully functional
+                                online shopping platform with payment integration and admin panel.</p>
+                            <div class="mb-6 flex flex-wrap gap-3">
+                                <span
+                                    class="[background-color:var(--accent-color)] [color:var(--primary-bg)] text-base font-mono font-medium py-2 px-4 rounded-md shadow-sm">Laravel</span>
+                                <span
+                                    class="[background-color:var(--accent-color)] [color:var(--primary-bg)] text-base font-mono font-medium py-2 px-4 rounded-md shadow-sm">MySQL</span>
+                                <span
+                                    class="[background-color:var(--accent-color)] [color:var(--primary-bg)] text-base font-mono font-medium py-2 px-4 rounded-md shadow-sm">Bootstrap</span>
+                            </div>
+                            <div class="flex gap-4">
+                                <a href="https://example.com" target="_blank"
+                                    class="inline-flex items-center text-base py-1 px-5 rounded-lg border-2 [border-color:var(--accent-color)] [color:var(--accent-color)] font-medium transition-colors duration-300 hover:[background-color:var(--accent-color)] hover:[color:var(--primary-bg)] hover:scale-105 transform hover:shadow-md"><i
+                                        class="bi bi-box-arrow-up-right mr-3"></i> Live</a>
+                                <a href="https://github.com/yourname/ecommerce" target="_blank"
+                                    class="inline-flex items-center text-base py-1 px-5 rounded-lg border-2 [border-color:var(--accent-color)] [color:var(--accent-color)] font-medium transition-colors duration-300 hover:[background-color:var(--accent-color)] hover:[color:var(--primary-bg)] hover:scale-105 transform hover:shadow-md"><i
+                                        class="bi bi-github mr-3"></i> Code</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="contact"
+            class="[background-color:var(--secondary-bg)] [color:var(--text-color)] py-20 px-5 section-scroll-fade">
+            <div class="container mx-auto">
+                <h2
+                    class="text-center section-title-underline text-4xl font-extrabold [color:var(--accent-color)] mb-20 relative pb-3">
+                    Let's Talk</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-10">
+                    <div>
+                        <div
+                            class="[background-color:var(--primary-bg)] rounded-xl p-8 h-full flex flex-col justify-center shadow-lg transition-all duration-300 hover:shadow-2xl">
+                            <h5 class="text-3xl font-medium mb-8 [color:var(--accent-color)]">Contact Info</h5>
+                            <p class="mb-6 text-base"><i
+                                    class="bi bi-envelope-fill [color:var(--accent-color)] text-base mr-4"></i>
+                                yourmail@example.com</p>
+                            <p class="mb-6 text-base"><i
+                                    class="bi bi-phone-fill [color:var(--accent-color)] text-base mr-4"></i> +880
+                                1234-567890</p>
+                            <p class="mb-6 text-base"><i
+                                    class="bi bi-geo-alt-fill [color:var(--accent-color)] text-base mr-4"></i> Dhaka,
+                                Bangladesh</p>
+                            <p class="mb-0 text-base"><i
+                                    class="bi bi-globe [color:var(--accent-color)] text-base mr-4"></i>
+                                www.yourwebsite.com</p>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div
+                            class="[background-color:var(--primary-bg)] rounded-xl p-8 shadow-lg transition-all duration-300 hover:shadow-2xl">
+                            <h5 class="text-base font-semibold mb-8 [color:var(--accent-color)]">Send a Message</h5>
+                            <form action=" " method="POST">
+                                <div class="mb-6">
+                                    <label for="contactName"
+                                        class="block [color:var(--muted-text-color)] text-base mb-3">Your Name</label>
+                                    <input type="text" id="contactName"
+                                        class="w-full [background-color:var(--card-bg)] border [border-color:var(--border-color)] [color:var(--text-color)] py-4 px-5 rounded-lg focus:[border-color:var(--accent-color)] focus:ring-2 focus:[ring-color:var(--accent-color-rgb)]/50 focus:outline-none transition-colors duration-200 text-base"
+                                        name="name" required />
+                                </div>
+                                <div class="mb-6">
+                                    <label for="contactEmail"
+                                        class="block [color:var(--muted-text-color)] text-base mb-3">Your Email</label>
+                                    <input type="email" id="contactEmail"
+                                        class="w-full [background-color:var(--card-bg)] border [border-color:var(--border-color)] [color:var(--text-color)] py-4 px-5 rounded-lg focus:[border-color:var(--accent-color)] focus:ring-2 focus:[ring-color:var(--accent-color-rgb)]/50 focus:outline-none transition-colors duration-200 text-base"
+                                        name="_replyto" required />
+                                </div>
+                                <div class="mb-8">
+                                    <label for="contactMessage"
+                                        class="block [color:var(--muted-text-color)] text-base mb-3">Message</label>
+                                    <textarea id="contactMessage" rows="6"
+                                        class="w-full [background-color:var(--card-bg)] border [border-color:var(--border-color)] [color:var(--text-color)] py-4 px-5 rounded-lg focus:[border-color:var(--accent-color)] focus:ring-2 focus:[ring-color:var(--accent-color-rgb)]/50 focus:outline-none transition-colors duration-200 text-base"
+                                        name="message" required></textarea>
+                                </div>
+                                <button type="submit"
+                                    class="w-full [background-color:var(--accent-color)] border-2 [border-color:var(--accent-color)] [color:var(--primary-bg)] text-base py-4 px-8 rounded-lg transition-all duration-300 hover:[background-color:var(--accent-color-hover)] hover:[border-color:var(--accent-color-hover)] hover:shadow-lg font-bold hover:scale-[1.01] transform">
+                                    <i class="bi bi-send-fill mr-3"></i> Send Message
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <footer class=" py-10 px-5 text-center section-scroll-fade">
+            <div class="container mx-auto max-w-5xl">
+                <p class="text-base sm:text-lg mb-4">© 2025 Simone Olivia. All rights reserved.</p>
+                <div class="flex justify-center space-x-6 text-2xl">
+                    <a href="https://facebook.com" target="_blank"
+                        class="hover:[color:var(--blue-link-color)] transition-colors duration-300">
+                        <i class="bi bi-facebook"></i>
+                    </a>
+                    <a href="https://yourwebsite.com" target="_blank"
+                        class="hover:[color:var(--blue-link-color)] transition-colors duration-300">
+                        <i class="bi bi-globe2"></i>
+                    </a>
+                    <a href="https://github.com/yourusername" target="_blank"
+                        class="hover:[color:var(--blue-link-color)] transition-colors duration-300">
+                        <i class="bi bi-github"></i>
+                    </a>
+                    <a href="https://linkedin.com" target="_blank"
+                        class="hover:[color:var(--blue-link-color)] transition-colors duration-300">
+                        <i class="bi bi-linkedin"></i>
+                    </a>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+
+    <script>
+        // Dynamically set RGB for accent color for box-shadow rgba
+        document.addEventListener("DOMContentLoaded", function () {
+            const accentColor = getComputedStyle(document.documentElement).getPropertyValue('--accent-color').trim();
+            function hexToRgb(hex) {
+                let r = 0, g = 0, b = 0;
+                // Handle #RRGGBB
+                if (hex.length === 7) {
+                    r = parseInt(hex.substring(1, 3), 16);
+                    g = parseInt(hex.substring(3, 5), 16);
+                    b = parseInt(hex.substring(5, 7), 16);
+                }
+                return `${r}, ${g}, ${b}`;
+            }
+            document.documentElement.style.setProperty('--accent-color-rgb', hexToRgb(accentColor));
+
+            // Calculate a slightly darker/lighter hover for accent color
+            function adjustBrightness(hex, percent) {
+                let f = parseInt(hex.slice(1), 16),
+                    t = percent < 0 ? 0 : 255,
+                    p = percent < 0 ? percent * -1 : percent,
+                    R = f >> 16,
+                    G = (f >> 8) & 0x00ff,
+                    B = f & 0x0000ff;
+                return "#" + (
+                    0x1000000 +
+                    (Math.round((t - R) * p) + R) * 0x10000 +
+                    (Math.round((t - G) * p) + G) * 0x100 +
+                    (Math.round((t - B) * p) + B)
+                ).toString(16).slice(1);
+            }
+            document.documentElement.style.setProperty('--accent-color-hover', adjustBrightness(accentColor, -0.1)); // Make it 10% darker for hover
+        });
+
+
+        function openNav() {
+            document.getElementById("myNav").style.width = "100%";
+            document.body.classList.add("overflow-hidden");
+        }
+
+        function closeNav() {
+            document.getElementById("myNav").style.width = "0%";
+            document.body.classList.remove("overflow-hidden");
+        }
+
+        // JS for sidebar active link
+        document.addEventListener("DOMContentLoaded", function () {
+            const sidebarLinks = document.querySelectorAll(".sidebar-link");
+            // Corrected selector for overlay links
+            const overlayLinks = document.querySelectorAll("#myNav .overlay-content a");
+
+            function setActiveLink(links, currentSection) {
+                links.forEach(link => {
+                    link.classList.remove("active");
+                    if (link.getAttribute("href") === `#${currentSection}`) {
+                        link.classList.add("active");
+                    }
+                });
+            }
+
+            const sections = document.querySelectorAll("section");
+            window.addEventListener("scroll", () => {
+                let current = "";
+                sections.forEach(section => {
+                    // Adjusted offset for better active link detection on scroll
+                    const sectionTop = section.offsetTop - 150;
+                    const sectionHeight = section.clientHeight;
+                    if (pageYOffset >= sectionTop && pageYOffset < sectionTop + sectionHeight) {
+                        current = section.getAttribute("id");
+                    }
+                });
+                setActiveLink(sidebarLinks, current);
+                setActiveLink(overlayLinks, current);
+            });
+
+            // Initial active state on load
+            // This is important for when the page loads at the very top.
+            const initialSection = window.location.hash ? window.location.hash.substring(1) : 'home';
+            setActiveLink(sidebarLinks, initialSection);
+            setActiveLink(overlayLinks, initialSection);
+        });
+    </script>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const typeTarget = document.getElementById("type");
+            const texts = ["I'm a Developer.", "I'm a Designer.", "I'm a Freelancer."];
+            let textIndex = 0;
+            let charIndex = 0;
+            let isDeleting = false;
+
+            function typeWriterEffect() {
+                const currentText = texts[textIndex];
+                if (isDeleting) {
+                    typeTarget.textContent = currentText.substring(0, charIndex - 1);
+                    charIndex--;
+                } else {
+                    typeTarget.textContent = currentText.substring(0, charIndex + 1);
+                    charIndex++;
+                }
+
+                let typeSpeed = 100;
+                if (isDeleting) {
+                    typeSpeed /= 2;
+                }
+
+                if (!isDeleting && charIndex === currentText.length) {
+                    typeSpeed = 2000;
+                    isDeleting = true;
+                } else if (isDeleting && charIndex === 0) {
+                    isDeleting = false;
+                    textIndex = (textIndex + 1) % texts.length;
+                    typeSpeed = 500;
+                }
+
+                setTimeout(typeWriterEffect, typeSpeed);
+            }
+
+            typeWriterEffect();
+        });
+    </script>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            // Skills progress bar animation
+            const progressBars = document.querySelectorAll(".h-full[data-value]");
+            const skillsSection = document.getElementById("skills");
+            let skillsAnimationTriggered = false;
+
+            const skillsObserver = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting && !skillsAnimationTriggered) {
+                        progressBars.forEach(bar => {
+                            const value = bar.getAttribute("data-value");
+                            bar.style.width = value + "%";
+                        });
+                        skillsAnimationTriggered = true;
+                        skillsObserver.disconnect();
+                    }
+                });
+            }, {
+                threshold: 0.5
+            });
+
+            if (skillsSection) {
+                skillsObserver.observe(skillsSection);
+            }
+
+            // General section fade-in animation
+            const scrollFadeSections = document.querySelectorAll(".section-scroll-fade");
+
+            const sectionObserver = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add("is-visible");
+                        // Only unobserve if you want the animation to happen once
+                        // If you want it to re-trigger on scroll out and back in, remove this line
+                        sectionObserver.unobserve(entry.target);
+                    }
+                });
+            }, {
+                threshold: 0.1
+            });
+
+            scrollFadeSections.forEach(section => {
+                sectionObserver.observe(section);
+            });
+        });
+    </script>
+</body>
+
+</html>
